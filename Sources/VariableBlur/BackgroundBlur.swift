@@ -14,6 +14,9 @@ public struct BackgroundBlur: UIViewRepresentable {
     }
 
     public func updateUIView(_ uiView: BackgroundBlurView, context: Context) {
+        if uiView.blurRadius != radius {
+            uiView.blurRadius = radius
+        }
     }
 }
 
