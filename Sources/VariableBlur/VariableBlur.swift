@@ -48,6 +48,7 @@ public struct VariableBlurView: UIViewRepresentable {
     }
 
     public func updateUIView(_ uiView: VariableBlurUIView, context: Context) {
+        uiView.update(maxBlurRadius: maxBlurRadius, direction: direction, startOffset: startOffset, curve: curve)
     }
 }
 
@@ -59,10 +60,10 @@ public struct VariableBlurView: UIViewRepresentable {
 /// system blur material instead, which iOS draws as a solid panel.
 open class VariableBlurUIView: UIVisualEffectView {
 
-    private let maxBlurRadius: CGFloat
-    private let direction: VariableBlurDirection
-    private let startOffset: CGFloat
-    private let curve: VariableBlurCurve
+    private var maxBlurRadius: CGFloat
+    private var direction: VariableBlurDirection
+    private var startOffset: CGFloat
+    private var curve: VariableBlurCurve
 
     /// Shared, because creating a `CIContext` is expensive and the mask is only a tiny image.
     private static let ciContext = CIContext()
@@ -101,6 +102,25 @@ open class VariableBlurUIView: UIVisualEffectView {
 
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         // `super.traitCollectionDidChange(previousTraitCollection)` crashes the app
+    }
+
+    /// Changes the blur. Does nothing if it already looks like this.
+    public func update(
+        maxBlurRadius: CGFloat,
+        direction: VariableBlurDirection,
+        startOffset: CGFloat,
+        curve: VariableBlurCurve
+    ) {
+        guard
+            maxBlurRadius != self.maxBlurRadius || direction != self.direction
+                || startOffset != self.startOffset || curve != self.curve
+        else { return }
+        self.maxBlurRadius = maxBlurRadius
+        self.direction = direction
+        self.startOffset = startOffset
+        self.curve = curve
+        configure()
+        didMoveToWindow()
     }
 
     @objc private func reduceTransparencyChanged() {
